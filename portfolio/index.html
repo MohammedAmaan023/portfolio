@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohammed Amaan | Computer Science Engineer</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Three.js & GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #050505;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --accent: #00ff9d; /* Tech Green */
+            --accent-gold: #ffd700; /* For Google Internship */
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --font-head: 'Outfit', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-head);
+            overflow-x: hidden;
+            /* Hide scrollbar for immersive feel but allow scrolling */
+            scrollbar-width: none; 
+            -ms-overflow-style: none;
+        }
+        
+        body::-webkit-scrollbar { 
+            display: none; 
+        }
+
+        /* --- 3D Canvas --- */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            outline: none;
+        }
+
+        /* --- Loader --- */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease;
+        }
+        .loader-text {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            color: var(--accent);
+            letter-spacing: 5px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        /* --- Layout & Sections --- */
+        main {
+            position: relative;
+            z-index: 1;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 10%;
+            position: relative;
+        }
+
+        /* --- Typography --- */
+        h1 {
+            font-size: clamp(3rem, 8vw, 8rem);
+            line-height: 0.9;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        .mono-tag {
+            font-family: var(--font-mono);
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        /* --- Glass Cards --- */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 2.5rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--accent);
+            opacity: 0.5;
+        }
+
+        /* Special style for Google Internship */
+        .gold-card::before { background: var(--accent-gold); }
+        .gold-card h3 { color: var(--accent-gold); }
+
+        /* --- Skills Grid --- */
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .skill-pill {
+            padding: 0.8rem 1.5rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            background: rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .skill-pill:hover {
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        /* --- Contact Section --- */
+        .contact-link {
+            font-size: 4rem;
+            font-weight: 900;
+            text-decoration: none;
+            color: #fff;
+            transition: color 0.3s;
+            display: block;
+            margin-bottom: 1rem;
+        }
+        .contact-link:hover { color: var(--accent); }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            h1 { font-size: 3.5rem; }
+            h2 { font-size: 2rem; }
+            section { padding: 0 5%; }
+            .skills-container { justify-content: center; }
+            .contact-link { font-size: 2.5rem; }
+            .nav-links { display: none; } /* Simplified for mobile */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-text">INITIALIZING SYSTEM...</div>
+    </div>
+
+    <!-- 3D Background -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">MA.</div>
+        <div class="nav-links">
+            <a href="#about">About</a>
+            <a href="#projects">Projects</a>
+            <a href="#experience">Experience</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero">
+            <span class="mono-tag">CS Engineering Fresher</span>
+            <h1>Mohammed<br>Amaan</h1>
+            <p>Building digital solutions with a solid foundation in programming, data structures, and core computer science concepts. Ready to engineer the future.</p>
+            <div style="margin-top: 2rem;">
+                <a href="#projects" style="color:var(--accent); text-decoration: none; font-family: var(--font-mono); font-weight: bold;">VIEW PROJECTS ↓</a>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" style="align-items: flex-end; text-align: right;">
+            <div class="glass-card">
+                <span class="mono-tag">01. EDUCATION</span>
+                <h2>MVSR Engineering</h2>
+                <p><strong>Bachelor of Engineering in Computer Science</strong><br>2021 – 2025 | CGPA: 7.78 / 10</p>
+                <p>Focused on core CS concepts, algorithms, and software engineering principles.</p>
+            </div>
+            
+            <div style="width: 100%; max-width: 600px; align-self: flex-end;">
+                <span class="mono-tag">02. TECH STACK</span>
+                <div class="skills-container">
+                    <span class="skill-pill">Python</span>
+                    <span class="skill-pill">Java</span>
+                    <span class="skill-pill">C++</span>
+                    <span class="skill-pill">React</span>
+                    <span class="skill-pill">Django</span>
+                    <span class="skill-pill">SQL</span>
+                    <span class="skill-pill">MongoDB</span>
+                    <span class="skill-pill">Linux</span>
+                    <span class="skill-pill">Git</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects">
+            <span class="mono-tag">03. SELECTED WORKS</span>
+            <h2>Engineering Projects</h2>
+            
+            <div class="glass-card">
+                <h3>Content-Based Redundancy Removal</h3>
+                <p style="margin-top: 1rem;">Designed a Django-based multithreaded redundancy detection system. Removes duplicate text and images using cosine similarity and ResNet feature extraction.</p>
+                <div class="skills-container" style="margin-top: 1rem;">
+                    <span class="skill-pill" style="font-size: 0.8rem; padding: 0.5rem 1rem;">Django</span>
+                    <span class="skill-pill" style="font-size: 0.8rem; padding: 0.5rem 1rem;">ResNet</span>
+                    <span class="skill-pill" style="font-size: 0.8rem; padding: 0.5rem 1rem;">Python</span>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3>Movie Recommendation System</h3>
+                <p style="margin-top: 1rem;">Built a personalized movie recommendation engine using content-based and collaborative filtering. Leverages user ratings and metadata for tailored suggestions.</p>
+                <div class="skills-container" style="margin-top: 1rem;">
+                    <span class="skill-pill" style="font-size: 0.8rem; padding: 0.5rem 1rem;">Python</span>
+                    <span class="skill-pill" style="font-size: 0.8rem; padding: 0.5rem 1rem;">Machine Learning</span>
+                    <span class="skill-pill" style="font-size: 0.8rem; padding: 0.5rem 1rem;">Algorithms</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Section -->
+        <section id="experience" style="align-items: center; text-align: center;">
+            <span class="mono-tag">04. PROFESSIONAL EXPERIENCE</span>
+            
+            <!-- Highlighted Internship -->
+            <div class="glass-card gold-card" style="max-width: 800px; border: 1px solid var(--accent-gold);">
+                <h3>Google Android Developer Intern</h3>
+                <p style="margin-top: 0.5rem; color: var(--accent-gold); font-family: var(--font-mono);">AICTE (Virtual) | April 2024 - June 2024</p>
+                <p>Completed structured Android development training covering app components, Activity Lifecycle, UI/UX principles, and end-to-end workflows using Java/Kotlin.</p>
+            </div>
+
+            <div class="glass-card" style="max-width: 800px;">
+                <h3>Cybersecurity Intern</h3>
+                <p style="margin-top: 0.5rem; font-family: var(--font-mono);">AICTE (Virtual) | May 2023 - July 2023</p>
+                <p>Trained in network security, encryption, malware analysis, and introductory use of Wireshark and firewall configurations.</p>
+            </div>
+        </section>
+
+        <!-- Certifications & Contact -->
+        <section id="contact">
+            <span class="mono-tag">05. CONNECT</span>
+            <h2>Let's Build Something</h2>
+            
+            <div class="glass-card" style="margin-bottom: 3rem;">
+                <h3>Certifications</h3>
+                <ul style="list-style: none; margin-top: 1rem; text-align: left; color: var(--text-muted); line-height: 2;">
+                    <li>★ Database Programming with SQL (ORACLE)</li>
+                    <li>★ Software Engineering (SAYLOR)</li>
+                    <li>★ AIML (AWS ACADEMY)</li>
+                    <li>★ CCNAv7 Introduction to Networks (CISCO)</li>
+                </ul>
+            </div>
+
+            <a href="mailto:mohammedamaan1266@gmail.com" class="contact-link">mohammedamaan1266@gmail.com</a>
+            <a href="https://www.linkedin.com/in/mohammed-amaan-24110226b/" target="_blank" class="contact-link">LinkedIn Profile</a>
+            <a href="https://github.com/MohammedAmaan023" target="_blank" class="contact-link">GitHub</a>
+            
+            <footer style="margin-top: 4rem; font-size: 0.8rem; color: #555;">
+                &copy; 
+            </footer>
+        </section>
+    </main>
+
+    <script>
+        // --- 1. PRELOADER ---
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => {
+                loader.style.display = 'none';
+                initPortfolio(); // Start 3D after load
+            }, 800);
+        });
+
+        function initPortfolio() {
+            // --- 2. THREE.JS SETUP ---
+            const canvas = document.querySelector('#webgl-canvas');
+            const scene = new THREE.Scene();
+            
+            // Fog for depth fading
+            scene.fog = new THREE.FogExp2(0x050505, 0.002);
+
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                antialias: true,
+                alpha: true
+            });
+
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // --- 3. CREATE STARFIELD (PARTICLES) ---
+            // We create a tunnel effect using particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 3000; // Number of stars
+            const posArray = new Float32Array(particlesCount * 3);
+            const sizesArray = new Float32Array(particlesCount);
+
+            for(let i = 0; i < particlesCount * 3; i++) {
+                // Random positions spread out
+                posArray[i] = (Math.random() - 0.5) * 50; 
+            }
+
+            // Set sizes randomly
+            for(let i = 0; i < particlesCount; i++) {
+                sizesArray[i] = Math.random() * 2;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeometry.setAttribute('size', new THREE.BufferAttribute(sizesArray, 1));
+
+            // Custom Shader Material for glowing particles
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.1,
+                color: 0x00ff9d, // Accent Green
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+
+            // Create two layers of particles for parallax
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // --- 4. ABSTRACT GEOMETRIC SHAPES (Floating in space) ---
+            const geometryGroup = new THREE.Group();
+            scene.add(geometryGroup);
+
+            // Shape 1: Icosahedron (Representing Core Structure)
+            const shape1Geo = new THREE.IcosahedronGeometry(1, 0);
+            const shape1Mat = new THREE.MeshBasicMaterial({ 
+                color: 0x00ff9d, 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.3
+            });
+            const shape1 = new THREE.Mesh(shape1Geo, shape1Mat);
+            shape1.position.set(3, 2, -5);
+            geometryGroup.add(shape1);
+
+            // Shape 2: Torus Knot (Representing Complexity/Network)
+            const shape2Geo = new THREE.TorusKnotGeometry(0.8, 0.2, 100, 16);
+            const shape2Mat = new THREE.MeshBasicMaterial({ 
+                color: 0x00ccff, 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.2
+            });
+            const shape2 = new THREE.Mesh(shape2Geo, shape2Mat);
+            shape2.position.set(-3, -2, -8);
+            geometryGroup.add(shape2);
+
+            // Shape 3: Gold Octahedron (Representing the Google Internship - Value)
+            const shape3Geo = new THREE.OctahedronGeometry(1.5, 0);
+            const shape3Mat = new THREE.MeshBasicMaterial({ 
+                color: 0xffd700, 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.4
+            });
+            const shape3 = new THREE.Mesh(shape3Geo, shape3Mat);
+            shape3.position.set(0, 1, -12); // Placed further back
+            geometryGroup.add(shape3);
+
+            // Initial Camera Position
+            camera.position.z = 5;
+
+            // --- 5. INTERACTION & ANIMATION ---
+            
+            // Mouse movement variables
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX);
+                mouseY = (event.clientY - windowHalfY);
+            });
+
+            // --- 6. GSAP SCROLL TRIGGER ANIMATION ---
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Move camera forward through the tunnel as we scroll
+            const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+            
+            // Animate Particles (Warp Effect)
+            gsap.to(particlesMesh.rotation, {
+                y: Math.PI * 2,
+                duration: 100,
+                repeat: -1,
+                ease: "none"
+            });
+
+            // Camera Movement Logic based on Scroll
+            window.addEventListener('scroll', () => {
+                const scrollY = window.scrollY;
+                const scrollPercent = scrollY / totalHeight;
+
+                // Move camera Z based on scroll
+                // We move from z=5 down to z=-20
+                const targetZ = 5 - (scrollPercent * 25);
+                
+                // Smoothly interpolate (Lerp)
+                camera.position.z += (targetZ - camera.position.z) * 0.1;
+                
+                // Slight rotation based on scroll
+                camera.rotation.z = scrollPercent * Math.PI * 0.5;
+
+                // Accelerate particle rotation on scroll
+                particlesMesh.rotation.y += 0.002;
+            });
+
+            // Animate Geometric Shapes based on specific sections
+            gsap.to(shape1.rotation, {
+                x: Math.PI * 2,
+                y: Math.PI * 2,
+                scrollTrigger: {
+                    trigger: "#projects",
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 1
+                }
+            });
+
+            gsap.to(shape3.rotation, {
+                x: Math.PI,
+                y: Math.PI,
+                scrollTrigger: {
+                    trigger: "#experience",
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 1
+                }
+            });
+
+            // Animate HTML Elements Fade In
+            const sections = document.querySelectorAll('section');
+            sections.forEach(section => {
+                gsap.fromTo(section.children, 
+                    { y: 50, opacity: 0 },
+                    { 
+                        y: 0, 
+                        opacity: 1, 
+                        duration: 1, 
+                        stagger: 0.2,
+                        scrollTrigger: {
+                            trigger: section,
+                            start: "top 70%",
+                        }
+                    }
+                );
+            });
+
+            // --- 7. RENDER LOOP ---
+            const clock = new THREE.Clock();
+
+            const tick = () => {
+                const elapsedTime = clock.getElapsedTime();
+
+                // Mouse parallax easing
+                targetX = mouseX * 0.001;
+                targetY = mouseY * 0.001;
+
+                // Rotate the whole scene slightly based on mouse
+                particlesMesh.rotation.y += 0.05 * (targetX - particlesMesh.rotation.y);
+                particlesMesh.rotation.x += 0.05 * (targetY - particlesMesh.rotation.x);
+
+                // Floating animation for shapes
+                shape1.position.y = 2 + Math.sin(elapsedTime) * 0.2;
+                shape2.position.y = -2 + Math.cos(elapsedTime * 0.8) * 0.2;
+                shape3.position.y = 1 + Math.sin(elapsedTime * 1.2) * 0.3;
+
+                // Render
+                renderer.render(scene, camera);
+                window.requestAnimationFrame(tick);
+            }
+
+            tick();
+
+            // --- 8. RESIZE HANDLER ---
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            });
+        }
+    </script>
+</body>
+</html>
